@@ -1,12 +1,12 @@
 {
   "status": "awake",
-  "note": "Currently yelling at a sock",
+  "note": "Currently waiting for the arrival",
   "stats": [
-    { "label": "Hours slept by parents (this week)", "value": 4 },
-    { "label": "Diapers processed", "value": 37 },
-    { "label": "Opinions on sleep training received", "value": 12 },
-    { "label": "Weight (kg)", "value": 3.4 },
-    { "label": "Ripeness", "value": "fresh" },
-    { "label": "Times someone said \"they grow up so fast\"", "value": "∞" }
+    { "label": "Hours slept by parents (this week)", "value": 0 },
+    { "label": "Diapers processed", "value": 0 },
+    { "label": "Opinions on sleep training received", "value": 0 },
+    { "label": "Weight (kg)", "value": 0 },
+    { "label": "Ripeness", "value": 0 },
+    { "label": "Times someone said \"they grow up so fast\"", "value": 0 }
   ]
 }
