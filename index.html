@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Is Nar asleep?</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M38 22 L42 8 L48 18 L54 6 L58 20 L64 10 L62 26 Z' fill='%236e0f22'/%3E%3Ccircle cx='50' cy='58' r='38' fill='%23c4183c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#fff4f1; --ink:#3a0b17; --muted:#9a6b73; --accent:#c4183c; --seed:#e8476a;
+    --card:#fff; --line:#f1d3d8; --leaf:#5b7d3a;
+  }
+  body.asleep { --bg:#1c0a12; --ink:#f3dde2; --muted:#9b7480; --accent:#ff7d9a; --seed:#8a2d45; --card:#2a111b; --line:#4a2030; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:Inter, system-ui, sans-serif; text-align:center; padding:40px 20px 40px; transition:background .8s, color .8s; overflow-x:hidden; }
+  main { max-width:620px; margin:0 auto; position:relative; z-index:1; }
+
+  /* drifting background seeds */
+  .bgseed { position:fixed; width:10px; height:14px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:var(--seed); opacity:.18; z-index:0; animation:drift linear infinite; transition:background .8s; }
+  @keyframes drift { from { transform:translateY(-20px) rotate(0) } to { transform:translateY(110vh) rotate(360deg) } }
+
+  .fruit { width:170px; height:170px; cursor:pointer; display:block; margin:0 auto; transition:transform .2s; }
+  .fruit:active { transform:scale(.94); }
+  body.crying .fruit { animation:shake .25s infinite; }
+  body.asleep .fruit { animation:breathe 3s ease-in-out infinite; }
+  @keyframes shake { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(-4px,2px) rotate(-3deg)} 75%{transform:translate(4px,-2px) rotate(3deg)} }
+  @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  .face > g { display:none; }
+  body.awake .f-awake, body.feeding .f-feeding, body.pooping .f-pooping, body.crying .f-crying, body.asleep .f-asleep { display:inline; }
+  .spilled { font-size:12px; color:var(--muted); margin-top:4px; min-height:16px; }
+
+  .q { font-size:20px; color:var(--muted); margin-top:18px; }
+  .q b { color:var(--ink); }
+  .answer { font-family:"Archivo Black", Impact, sans-serif; font-size:clamp(110px, 30vw, 220px); line-height:1; color:var(--accent); margin:10px 0 8px; cursor:pointer; user-select:none; transition:font-size .6s, color .8s; }
+  .answer:active { transform:scale(.96); }
+  body.asleep .answer { font-size:clamp(40px, 10vw, 64px); margin:36px 0 20px; letter-spacing:.3em; }
+  body.crying .answer { animation:shake .25s infinite; }
+  .upd { font-size:13px; color:var(--muted); }
+  .hq { display:inline-block; margin-top:18px; font-size:14px; background:var(--card); border:2px solid var(--ink); border-radius:999px; padding:6px 14px; }
+  .hq:empty { display:none; }
+
+  .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:32px 0 12px; }
+  button { font:600 14px Inter, sans-serif; background:var(--card); color:var(--ink); border:2px solid var(--ink); border-radius:999px; padding:10px 18px; cursor:pointer; box-shadow:3px 3px 0 var(--accent); }
+  button:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--accent); }
+  .msg { min-height:48px; font-size:15px; padding:8px 0; }
+
+  .card { background:var(--card); border:2px solid var(--ink); border-radius:18px; padding:20px; margin-top:28px; text-align:left; box-shadow:5px 5px 0 var(--accent); }
+  .card h2 { font-family:"Archivo Black", sans-serif; font-size:16px; margin-bottom:12px; letter-spacing:.02em; display:flex; align-items:center; gap:8px; }
+  .card h2::before { content:""; width:9px; height:12px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:var(--seed); }
+  .stat { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:14px; }
+  .stat:last-child { border:none; }
+  .stat span:last-child { font-weight:600; white-space:nowrap; }
+  .rev { font-size:14px; padding:8px 0; border-bottom:1px dashed var(--line); }
+  .rev:last-child { border:none; }
+  .stars { color:var(--accent); letter-spacing:2px; }
+  .rev i { color:var(--muted); font-style:normal; font-size:12px; }
+  details { border-bottom:1px dashed var(--line); padding:10px 0; }
+  details:last-child { border:none; }
+  summary { cursor:pointer; font-weight:600; font-size:14px; list-style:none; display:flex; justify-content:space-between; gap:12px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--accent); font-weight:700; }
+  details[open] summary::after { content:"−"; }
+  details p { font-size:14px; color:var(--muted); margin-top:8px; line-height:1.5; }
+  footer { margin-top:40px; font-size:12px; color:var(--muted); line-height:1.7; }
+  .counter { font-family:"Archivo Black", monospace; background:#3a0b17; color:#ff8fa8; padding:2px 8px; border-radius:4px; letter-spacing:2px; }
+
+  .aril { position:fixed; width:11px; height:15px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:radial-gradient(circle at 35% 30%, #ffb3c3 0 18%, #e8476a 40%, #a3122f 100%); pointer-events:none; z-index:5; }
+</style>
+</head>
+<body class="awake">
+<main>
+  <svg class="fruit" id="fruit" viewBox="0 0 200 200" aria-label="Nar the pomegranate">
+    <defs>
+      <radialGradient id="skin" cx="38%" cy="35%" r="70%">
+        <stop offset="0" stop-color="#f0506e"/>
+        <stop offset=".55" stop-color="#c4183c"/>
+        <stop offset="1" stop-color="#7d0d25"/>
+      </radialGradient>
+    </defs>
+    <!-- crown -->
+    <path d="M78 52 L80 24 L90 40 L98 18 L106 40 L116 24 L122 52 Z" fill="#6e0f22"/>
+    <!-- tiny leaf -->
+    <path d="M104 22 C116 6 134 8 138 14 C126 16 116 20 104 22 Z" fill="#5b7d3a"/>
+    <!-- body -->
+    <circle cx="100" cy="115" r="72" fill="url(#skin)"/>
+    <ellipse cx="72" cy="88" rx="16" ry="10" fill="#fff" opacity=".22" transform="rotate(-30 72 88)"/>
+    <!-- cheeks -->
+    <ellipse cx="66" cy="132" rx="11" ry="7" fill="#ff8fa8" opacity=".55"/>
+    <ellipse cx="134" cy="132" rx="11" ry="7" fill="#ff8fa8" opacity=".55"/>
+    <g class="face" fill="none" stroke="#2a0710" stroke-width="5" stroke-linecap="round">
+      <g class="f-awake">
+        <circle cx="80" cy="116" r="7" fill="#2a0710" stroke="none"/>
+        <circle cx="120" cy="116" r="7" fill="#2a0710" stroke="none"/>
+        <circle cx="82" cy="113" r="2.2" fill="#fff" stroke="none"/>
+        <circle cx="122" cy="113" r="2.2" fill="#fff" stroke="none"/>
+        <ellipse cx="100" cy="146" rx="8" ry="10" fill="#2a0710" stroke="none"/>
+      </g>
+      <g class="f-feeding">
+        <path d="M72 116 Q80 108 88 116"/><path d="M112 116 Q120 108 128 116"/>
+        <circle cx="100" cy="146" r="6" fill="#2a0710" stroke="none"/>
+        <circle cx="118" cy="150" r="4" fill="#fff" stroke="none" opacity=".9"/>
+      </g>
+      <g class="f-pooping">
+        <path d="M72 118 L88 112"/><path d="M128 118 L112 112"/>
+        <path d="M86 148 L114 148"/>
+        <path d="M150 92 q4 -8 0 -14" stroke-width="3" opacity=".6"/>
+      </g>
+      <g class="f-crying">
+        <path d="M72 112 L88 120"/><path d="M128 112 L112 120"/>
+        <ellipse cx="100" cy="150" rx="14" ry="12" fill="#2a0710" stroke="none"/>
+        <path d="M78 126 q-3 10 0 16" stroke="#8ad1ff" stroke-width="5"/>
+        <path d="M122 126 q3 10 0 16" stroke="#8ad1ff" stroke-width="5"/>
+      </g>
+      <g class="f-asleep">
+        <path d="M72 118 Q80 124 88 118"/><path d="M112 118 Q120 124 128 118"/>
+        <path d="M94 146 Q100 150 106 146"/>
+        <text x="146" y="70" fill="#ffb3c3" stroke="none" font-family="Archivo Black, sans-serif" font-size="22">z</text>
+        <text x="160" y="52" fill="#ffb3c3" stroke="none" font-family="Archivo Black, sans-serif" font-size="16">z</text>
+      </g>
+    </g>
+  </svg>
+  <div class="spilled" id="spilled">Tap Nar. Something might happen.</div>
+
+  <p class="q">Is <b id="name1">Nar</b> asleep?</p>
+  <div class="answer" id="answer" title="Click to check again">NO</div>
+  <p class="upd" id="sub">Click to check again.</p>
+  <div class="hq" id="hq"></div>
+
+  <div class="row">
+    <button id="meetBtn">Book a meeting</button>
+    <button id="complainBtn">File a complaint</button>
+    <button id="quietBtn">Request silence</button>
+    <button id="invest">Invest</button>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <div class="card">
+    <h2>LIVE STATS</h2>
+    <div id="stats"></div>
+    <div class="stat"><span>Useful features on this website</span><span>0</span></div>
+  </div>
+
+  <div class="card">
+    <h2>REVIEWS</h2>
+    <div class="rev"><span class="stars">★★★★★</span> "Would be born again." <i>(Nar)</i></div>
+    <div class="rev"><span class="stars">★★★★☆</span> "Sweetest fruit ever grown. Night mode is broken." <i>(Mom)</i></div>
+    <div class="rev"><span class="stars">★★★☆☆</span> "Came without a manual. Stains everything, just like a real pomegranate." <i>(Dad)</i></div>
+    <div class="rev"><span class="stars">★★★★★</span> "Finally, a fruit I am allowed to spoil." <i>(Grandma)</i></div>
+    <div class="rev"><span class="stars">★☆☆☆☆</span> "Tried to eat it. Was told no." <i>(the dog)</i></div>
+  </div>
+
+  <div class="card">
+    <h2>FAQ</h2>
+    <details><summary>When can we meet the parents?</summary>
+      <p>The parents are currently unavailable. They have been unavailable since the launch. Estimated availability: 2045. Bring food and you may skip the queue.</p></details>
+    <details><summary>Can we come visit this weekend?</summary>
+      <p>Yes, if you bring dinner, do the dishes, hold Nar for two hours and leave without being asked. Visits are limited to people who say "you look great" and mean it.</p></details>
+    <details><summary>Why "Nar"?</summary>
+      <p>Because Nar is sweet, a little sour, turns red when angry and is full of surprises on the inside. The name was very carefully chosen.</p></details>
+    <details><summary>Who does Nar look like?</summary>
+      <p>Each side of the family has already decided Nar looks like them. Nar looks like a pomegranate. A very cute pomegranate.</p></details>
+    <details><summary>Can I eat Nar?</summary>
+      <p>No. This question has been asked more times than you would think, mostly by uncles.</p></details>
+    <details><summary>Is Nar sleeping through the night?</summary>
+      <p>Please scroll up. The answer is at the top of the page in very large letters.</p></details>
+    <details><summary>Can I give some advice?</summary>
+      <p>Your advice has been received and added to the pile. It is currently number 4,812 in the queue. Average processing time: never.</p></details>
+    <details><summary>What should we bring?</summary>
+      <p>Coffee. Food. More coffee. Gifts for Nar are welcome, but the parents would also accept a nap. Please do not bring more pomegranates. They have enough.</p></details>
+    <details><summary>How are the parents doing?</summary>
+      <p>Great! They are definitely sleeping and fully in control. Please do not look at the "Hours slept by parents" stat.</p></details>
+    <details><summary>Does Nar have a LinkedIn?</summary>
+      <p>Not yet. Current skills: crying (expert), eating (expert), sleeping (beginner), being a fruit (native). Open to work: no.</p></details>
+    <details><summary>Why does this website exist?</summary>
+      <p>Nobody knows. A friend bought the domain. There was no plan. There is still no plan.</p></details>
+  </div>
+
+  <footer>
+    You are visitor <span class="counter" id="visits">000001</span><br>
+    100% organic. Contains seeds. Handle with care, stains easily.<br>
+    This domain was bought by <span id="giver">a friend</span> for no good reason. Renewal date: when you turn 18.
+  </footer>
+</main>
+
+<script>
+  // ===== Edit these =====
+  const CONFIG = {
+    babyName: "Nar",
+    giver: "Erdinc"
+  };
+  // ======================
+  // Dad updates status.json in the repo. Allowed "status" values:
+  //   awake | asleep | crying | feeding | pooping
+  // Anything else (or a broken file) falls back to "awake", so the answer is NO.
+
+  const $ = id => document.getElementById(id);
+  $("name1").textContent = CONFIG.babyName;
+  $("giver").textContent = CONFIG.giver;
+  document.title = `Is ${CONFIG.babyName} asleep?`;
+
+  // background seeds
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("div");
+    s.className = "bgseed";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = 14 + Math.random() * 16 + "s";
+    s.style.animationDelay = -Math.random() * 30 + "s";
+    s.style.transform = `scale(${.6 + Math.random() * .8})`;
+    document.body.appendChild(s);
+  }
+
+  const MODES = {
+    awake:   { answers: ["NO", "NO", "NO", "NOPE", "NO", "LOL", "NO", "NO."], sub: "Click to check again." },
+    crying:  { answers: ["NO!!!", "NOOO", "NO!!!"], sub: "Fully ripe and very loud. Click at your own risk." },
+    feeding: { answers: ["NO"], sub: "Currently eating. Again. Please hold." },
+    pooping: { answers: ["NO"], sub: "Busy. Do not disturb. Do not ask." },
+    asleep:  { answers: ["yes"], sub: "shhh. Do not click anything." }
+  };
+  let mode = "awake", checks = 0, wokeIt = false;
+
+  function render() {
+    const m = MODES[mode];
+    document.body.className = mode;
+    $("answer").textContent = m.answers[0];
+    $("sub").textContent = m.sub;
+  }
+
+  const DEFAULT_STATS = [
+    { label: "Hours slept by parents (this week)", value: 4 },
+    { label: "Diapers processed", value: 0 },
+    { label: "Seeds", value: "classified" },
+    { label: "Times someone said \"they grow up so fast\"", value: "∞" }
+  ];
+
+  function renderStats(list) {
+    const box = $("stats");
+    box.replaceChildren();
+    for (const item of list) {
+      if (!item || item.label == null) continue;
+      const row = document.createElement("div");
+      row.className = "stat";
+      const l = document.createElement("span");
+      const v = document.createElement("span");
+      l.textContent = item.label;
+      v.textContent = item.value ?? "?";
+      row.append(l, v);
+      box.append(row);
+    }
+  }
+  renderStats(DEFAULT_STATS);
+
+  async function loadStatus() {
+    try {
+      const r = await fetch(`status.json?t=${Date.now()}`, { cache: "no-store" });
+      const s = await r.json();
+      const next = MODES[s.status] ? s.status : "awake";
+      if (!wokeIt || next !== "asleep") { mode = next; wokeIt = false; }
+      $("hq").textContent = s.note ? `Live from HQ: ${s.note}` : "";
+      renderStats(Array.isArray(s.stats) ? s.stats : DEFAULT_STATS);
+      render();
+    } catch (e) { /* no status file: the answer stays NO, which is accurate anyway */ }
+  }
+  loadStatus();
+  setInterval(loadStatus, 60000);
+
+  function wakeUp() {
+    wokeIt = true;
+    mode = "crying";
+    render();
+    say("You clicked. Nar woke up. The parents have been notified of your name.");
+  }
+
+  $("answer").onclick = () => {
+    if (mode === "asleep") return wakeUp();
+    checks++;
+    const a = MODES[mode].answers;
+    $("answer").textContent = a[Math.floor(Math.random() * a.length)];
+    if (checks === 10) say("You have checked 10 times. Still no. Please go to sleep yourself.");
+    if (checks === 25) say("Checking more often does not help. This has been scientifically proven by you.");
+  };
+
+  // Tap the pomegranate: seeds go everywhere. Completely useless.
+  let spilled = 0;
+  const spillLines = [
+    n => `${n} seeds spilled. Someone has to clean this up.`,
+    n => `${n} seeds spilled. Dad is not happy.`,
+    n => `${n} seeds spilled. This is how pomegranates work, sorry.`,
+    n => `${n} seeds spilled. They will be found in the sofa for years.`
+  ];
+  $("fruit").onclick = e => {
+    const n = 14 + Math.floor(Math.random() * 10);
+    for (let i = 0; i < n; i++) {
+      const a = document.createElement("div");
+      a.className = "aril";
+      a.style.left = e.clientX + "px";
+      a.style.top = e.clientY + "px";
+      document.body.appendChild(a);
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 120;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 60;
+      a.animate([
+        { transform: "translate(0,0) rotate(0)", opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: .4 },
+        { transform: `translate(${dx * 1.3}px, ${dy + 400}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+      ], { duration: 1400 + Math.random() * 600, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => a.remove();
+    }
+    spilled += n;
+    $("spilled").textContent = spillLines[Math.floor(Math.random() * spillLines.length)](spilled);
+    if (mode === "asleep") wakeUp();
+  };
+
+  function say(t) { $("msg").textContent = t; }
+
+  $("meetBtn").onclick = () => {
+    const slots = ["Feeding", "Crying", "Feeding", "Staring at ceiling fan", "Feeding", "Unscheduled diaper event", "Feeding"];
+    say(`Calendar fully booked. Next free slot: never. Today: ${slots.join(", ")}.`);
+  };
+  const complaints = [
+    "Complaint received and filed in the diaper.",
+    "Your complaint has been escalated to Nar. Nar cried.",
+    "Complaint rejected. Reason: too many words, not enough milk."
+  ];
+  let c = 0;
+  $("complainBtn").onclick = () => say(complaints[c++ % complaints.length]);
+  $("quietBtn").onclick = () => say(mode === "asleep"
+    ? "Silence already in progress. Please leave quietly."
+    : "Request denied. Volume is set to 11 and the button is missing.");
+  $("invest").onclick = () => say("Thank you for your interest. Current valuation: priceless. Expected returns: drawings for the fridge and sticky red hands.");
+
+  // Visitor counter via GoatCounter. Falls back to a fake 1-3 if it fails (ad blockers etc.).
+  // Note: GoatCounter caches counts for up to 4 hours, so the number lags a bit.
+  $("visits").textContent = String(Math.floor(Math.random() * 3) + 1).padStart(6, "0");
+  (async () => {
+    for (const p of ["TOTAL", "/"]) {
+      try {
+        const r = await fetch(`https://nar.goatcounter.com/counter/${encodeURIComponent(p)}.json`);
+        if (!r.ok) continue;
+        const n = parseInt(String((await r.json()).count).replace(/\D/g, ""), 10);
+        if (n > 0) { $("visits").textContent = String(n).padStart(6, "0"); return; }
+      } catch (e) {}
+    }
+  })();
+</script>
+<script data-goatcounter="https://nar.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
